@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { profile } from "@/data/profile";
+import { onPrefill } from "@/lib/ui";
 import { ContactIcon } from "./ContactIcons";
 
 const links = [
@@ -19,6 +20,15 @@ export function ContactComposer() {
   const [message, setMessage] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
+  );
+
+  useEffect(
+    () =>
+      onPrefill((m) => {
+        setMessage(m);
+        setState("idle");
+      }),
+    [],
   );
 
   const subject = `Hello from ${name.trim() || "your portfolio"}`;

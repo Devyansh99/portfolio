@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, RefObject } from "react";
 import { focusContact } from "@/lib/contact";
+import { applyMood, blip, setSetting, unlock } from "@/lib/fx";
 import { pushHistory, useShellHistory } from "@/lib/history";
+import { downloadResume, openOverlay, shareSite } from "@/lib/ui";
 import {
   commandGroups,
   complete,
@@ -16,6 +18,16 @@ import {
 import type { TabId } from "./TabBar";
 
 type Entry = { id: number; cmd: string; lines: ShellLine[] };
+
+const replayScript = [
+  "whoami",
+  "cd creations",
+  "ls",
+  "cat sadakvision/README.md",
+  "skills python",
+  "git tag",
+  "man devyansh",
+];
 
 const tone = {
   mint: "text-mint",
@@ -70,8 +82,29 @@ export function Shell({
     if (a.type === "palette") onPalette();
     if (a.type === "close") setOpen(false);
     if (a.type === "matrix") onMatrix();
+    if (a.type === "crash") openOverlay("crash");
+    if (a.type === "replay") startReplay();
+    if (a.type === "ui") {
+      if (a.name === "resume") downloadResume();
+      else if (a.name === "share") {
+        shareSite().then((r) => {
+          const msg =
+            r === "shared" ? "shared." : r === "copied" ? `link copied: ${window.location.origin}` : "could not share. copy the address bar.";
+          const line: ShellLine = { text: msg, tone: r === "failed" ? "amber" : "mint" };
+          setEntries((e) =>
+            e.map((x, i) => (i === e.length - 1 ? { ...x, lines: [...x.lines, line] } : x)),
+          );
+        });
+      } else openOverlay(a.name);
+    }
+    if (a.type === "fx") {
+      setSetting(a.name, a.on);
+      if (a.name === "crt" && a.on) unlock("retro");
+      if (a.name === "sound" && a.on) blip("unlock");
+    }
     if (a.type === "theme") {
       document.documentElement.setAttribute("data-theme", a.name);
+      applyMood();
       try {
         window.localStorage.setItem("theme", a.name);
       } catch {
@@ -80,11 +113,64 @@ export function Shell({
     }
   };
 
+  const replayTimers = useRef<number[]>([]);
+  const replaying = useRef(false);
+  const execRef = useRef<(raw: string) => void>(() => {});
+
+  const stopReplay = () => {
+    replaying.current = false;
+    replayTimers.current.forEach((t) => window.clearTimeout(t));
+    replayTimers.current = [];
+  };
+
+  const startReplay = () => {
+    stopReplay();
+    replaying.current = true;
+    let at = 900;
+    for (const cmd of replayScript) {
+      for (let i = 1; i <= cmd.length; i++) {
+        const part = cmd.slice(0, i);
+        replayTimers.current.push(window.setTimeout(() => setValue(part), at));
+        at += 55 + Math.random() * 45;
+      }
+      at += 350;
+      replayTimers.current.push(
+        window.setTimeout(() => {
+          if (replaying.current) execRef.current(cmd);
+        }, at),
+      );
+      at += 1700;
+    }
+    replayTimers.current.push(
+      window.setTimeout(() => {
+        replaying.current = false;
+        setValue("");
+      }, at),
+    );
+  };
+
+  useEffect(() => {
+    const stop = () => {
+      if (!replaying.current) return;
+      stopReplay();
+      setValue("");
+    };
+    window.addEventListener("keydown", stop);
+    window.addEventListener("pointerdown", stop);
+    return () => {
+      window.removeEventListener("keydown", stop);
+      window.removeEventListener("pointerdown", stop);
+      replayTimers.current.forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
+
   const exec = (raw: string) => {
     const cmd = raw.trim();
     if (!cmd) return;
     const res = run(cmd, { history: past, cwd });
     pushHistory(cmd);
+    unlock("hello");
+    blip(res.lines.some((l) => l.tone === "amber" && /not found|denied|usage|invalid|cannot|no such/.test(l.text)) ? "error" : "enter");
     cursor.current = -1;
     if (res.action?.type !== "clear" && res.action?.type !== "close") {
       setEntries((e) => [
@@ -98,13 +184,31 @@ export function Shell({
     setValue("");
   };
 
+  useEffect(() => {
+    execRef.current = exec;
+  });
+
+  const ghostFull = value.trim() && value.length < 48 ? complete(value, cwd).replace(/\s+$/, "") : "";
+  const ghost =
+    ghostFull.length > value.length && ghostFull.toLowerCase().startsWith(value.toLowerCase())
+      ? ghostFull.slice(value.length)
+      : "";
+
   const insert = (text: string) => {
     setValue(text);
     inputRef.current?.focus();
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key.length === 1 || e.key === "Backspace") blip("key");
     if (e.key === "Tab" && value.trim()) {
+      e.preventDefault();
+      setValue(complete(value, cwd));
+    } else if (
+      e.key === "ArrowRight" &&
+      ghost &&
+      e.currentTarget.selectionStart === value.length
+    ) {
       e.preventDefault();
       setValue(complete(value, cwd));
     } else if (e.key === "ArrowUp") {
@@ -301,6 +405,14 @@ export function Shell({
         <span aria-hidden className="font-mono text-sm text-mint sm:hidden">
           $
         </span>
+        <div className="relative min-w-0 flex-1">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre font-mono text-base sm:text-sm"
+        >
+          <span className="invisible">{value}</span>
+          <span className="text-muted/50">{ghost}</span>
+        </span>
         <input
           id="shell-input"
           ref={inputRef}
@@ -314,8 +426,9 @@ export function Shell({
           spellCheck={false}
           enterKeyHint="send"
           placeholder="type help, or press [commands]"
-          className="min-h-11 min-w-0 flex-1 bg-transparent font-mono text-base text-ink outline-none placeholder:text-muted/70 focus-visible:outline-none sm:text-sm"
+          className="relative min-h-11 w-full min-w-0 bg-transparent font-mono text-base text-ink outline-none placeholder:text-muted/70 focus-visible:outline-none sm:text-sm"
         />
+        </div>
         <button
           type="button"
           aria-expanded={ref}

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { profile } from "@/data/profile";
 import { focusContact } from "@/lib/contact";
+import { downloadResume, openOverlay, shareSite } from "@/lib/ui";
 import { tabs, type TabId } from "./TabBar";
 
 type Command = {
@@ -41,6 +42,53 @@ export function CommandPalette({ onClose, onGo }: CommandPaletteProps) {
           onClose();
         },
       })),
+      {
+        id: "resume",
+        label: "download resume",
+        keywords: "cv pdf make resume",
+        run: () => {
+          downloadResume();
+          return "downloading resume.pdf";
+        },
+      },
+      {
+        id: "recruiter",
+        label: "recruiter mode",
+        keywords: "hire summary one page clean",
+        run: () => {
+          onClose();
+          openOverlay("recruiter");
+        },
+      },
+      {
+        id: "hire",
+        label: "hire devyansh",
+        keywords: "job internship role wizard",
+        run: () => {
+          onClose();
+          openOverlay("hire");
+        },
+      },
+      {
+        id: "tour",
+        label: "take the tour",
+        keywords: "help guide how",
+        run: () => {
+          onClose();
+          openOverlay("tour");
+        },
+      },
+      {
+        id: "share",
+        label: "share this site",
+        keywords: "link copy url",
+        run: () => {
+          shareSite().then((r) =>
+            setMessage(r === "failed" ? "could not share" : r === "copied" ? "link copied" : "shared"),
+          );
+          return "sharing...";
+        },
+      },
       {
         id: "copy-email",
         label: "copy email",

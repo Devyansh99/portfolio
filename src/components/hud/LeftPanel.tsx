@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { availability } from "@/data/personal";
 import { profile } from "@/data/profile";
 import { ContactIcon } from "./ContactIcons";
 import { ScanPortrait } from "./ScanPortrait";
@@ -22,7 +23,7 @@ export function LeftPanel({ className = "" }: { className?: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <aside className={`flex-col gap-4 xl:gap-5 ${className}`}>
+    <aside data-tour="profile" className={`flex-col gap-4 xl:gap-5 ${className}`}>
       <Frame title="devyansh.jpg" className="aspect-square w-full max-w-[30vh] shrink-0 bg-surface">
         <ScanPortrait inset="inset-2" sizes="240px" priority />
 </Frame>
@@ -36,6 +37,10 @@ export function LeftPanel({ className = "" }: { className?: string }) {
         <p className="mt-1 flex items-center gap-2 border border-mint/40 bg-mint/10 px-2 py-1.5 text-sm font-semibold text-mint">
           <span aria-hidden className="size-2 shrink-0 animate-pulse rounded-full bg-mint" />
           {profile.status}
+        </p>
+        <p className="mt-1.5 border border-amber/40 bg-amber/10 px-2 py-1 font-mono text-[11px] leading-snug text-amber">
+          {availability.label}
+          <span className="block text-amber/70">from {availability.when}</span>
         </p>
       </div>
 

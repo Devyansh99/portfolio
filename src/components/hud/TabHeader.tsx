@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { banners } from "@/data/banners";
+import { Decrypt } from "./Decrypt";
 
 const words: Record<string, string> = {
   logs: "LOGS",
@@ -40,7 +41,7 @@ export function TabHeader({ id, cmd, title }: TabHeaderProps) {
       </p>
       <h2 tabIndex={-1} className="mt-3 text-sm font-semibold text-amber">
         {"// "}
-        {title}
+        <Decrypt text={title} duration={550} />
       </h2>
     </header>
   );
