@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, RefObject } from "react";
 import { focusContact } from "@/lib/contact";
-import { applyMood, blip, setSetting } from "@/lib/fx";
+import { blip, setSetting } from "@/lib/fx";
 import { pushHistory, useShellHistory } from "@/lib/history";
 import { downloadResume, openOverlay, shareSite } from "@/lib/ui";
 import {
@@ -72,7 +72,6 @@ export function Shell({
     if (a.type === "palette") onPalette();
     if (a.type === "close") setOpen(false);
     if (a.type === "matrix") onMatrix();
-    if (a.type === "crash") openOverlay("crash");
     if (a.type === "ui") {
       if (a.name === "resume") downloadResume();
       else if (a.name === "share") {
@@ -92,7 +91,6 @@ export function Shell({
     }
     if (a.type === "theme") {
       document.documentElement.setAttribute("data-theme", a.name);
-      applyMood();
       try {
         window.localStorage.setItem("theme", a.name);
       } catch {

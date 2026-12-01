@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import { markTourSeen } from "@/lib/ui";
 
 type Step = { target?: string; title: string; body: string };
 
@@ -54,10 +53,7 @@ export function Tour({ onClose }: { onClose: () => void }) {
   const step = steps[i];
   const last = i === steps.length - 1;
 
-  const done = useCallback(() => {
-    markTourSeen();
-    onClose();
-  }, [onClose]);
+  const done = onClose;
 
   const measure = useCallback(() => {
     const el = step?.target ? document.querySelector<HTMLElement>(step.target) : null;

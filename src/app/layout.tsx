@@ -7,7 +7,11 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = "https://devyansh-agarwal.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  alternates: { canonical: "/" },
   title: "Devyansh Agarwal, AI engineer",
   description:
     "Devyansh Agarwal is an AI engineer and CS & AI student at Plaksha University. Projects, research and experience.",
@@ -16,6 +20,7 @@ export const metadata: Metadata = {
     description:
       "AI engineer and CS & AI student at Plaksha University. Projects, research and experience.",
     type: "website",
+    url: "/",
     siteName: "Devyansh Agarwal",
   },
   twitter: {
@@ -31,6 +36,7 @@ const personJsonLd = {
   "@type": "Person",
   name: "Devyansh Agarwal",
   jobTitle: "AI Engineer",
+  url: siteUrl,
   email: "mailto:devyanshag@gmail.com",
   affiliation: { "@type": "CollegeOrUniversity", name: "Plaksha University" },
   sameAs: [
@@ -50,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{var t=location.hash.slice(1).split("/")[0];var d=document.documentElement;d.setAttribute("data-tab",["start","logs","skills","creations","research","about"].indexOf(t)>-1?t:"start");var th=localStorage.getItem("theme");if(th)d.setAttribute("data-theme",th);if(th==="mood"){var h=new Date().getHours();d.setAttribute("data-mood",h>=5&&h<10?"dawn":h>=10&&h<17?"day":h>=17&&h<20?"dusk":"night")}}catch(e){}',
+              'try{var t=location.hash.slice(1).split("/")[0];var d=document.documentElement;d.setAttribute("data-tab",["start","logs","skills","creations","research","about"].indexOf(t)>-1?t:"start");var th=localStorage.getItem("theme");if(th&&th!=="mood")d.setAttribute("data-theme",th);}catch(e){}',
           }}
         />
         {children}

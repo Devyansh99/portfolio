@@ -8,7 +8,6 @@ import { HireWizard } from "./HireWizard";
 import { RecruiterView } from "./RecruiterView";
 import { Tour } from "./Tour";
 import { TypingRace } from "./TypingRace";
-import { CrashScreen } from "./CrashScreen";
 import { LeftPanel } from "./LeftPanel";
 import { MatrixRain } from "./MatrixRain";
 import { Shell } from "./Shell";
@@ -16,8 +15,7 @@ import { TabBar, tabs, type TabId } from "./TabBar";
 import { TopBar } from "./TopBar";
 import { validSub } from "@/lib/shell";
 import { useSmoothScroll } from "@/lib/smoothScroll";
-import { applyMood } from "@/lib/fx";
-import { onOverlay, tourSeen, type Overlay } from "@/lib/ui";
+import { onOverlay, type Overlay } from "@/lib/ui";
 import { AboutTab } from "./tabs/AboutTab";
 import { CreationsTab } from "./tabs/CreationsTab";
 import { LogsTab } from "./tabs/LogsTab";
@@ -158,20 +156,6 @@ export function Hud() {
     [],
   );
 
-  useEffect(() => {
-    applyMood();
-    const mood = window.setInterval(applyMood, 5 * 60 * 1000);
-    return () => {
-      window.clearInterval(mood);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (tourSeen() || window.location.hash.startsWith("#recruiter")) return;
-    const t = window.setTimeout(() => setOverlay((o) => o ?? "tour"), 1400);
-    return () => window.clearTimeout(t);
-  }, []);
-
   const closeRecruiter = useCallback(() => {
     window.location.hash = backHash.current || "start";
   }, []);
@@ -251,7 +235,6 @@ export function Hud() {
       {overlay === "hire" && <HireWizard onClose={closeOverlay} onGoAbout={goAbout} />}
       {overlay === "tour" && !recruiterOpen && <Tour onClose={closeOverlay} />}
       {overlay === "race" && <TypingRace onClose={closeOverlay} />}
-      {overlay === "crash" && <CrashScreen onDone={closeOverlay} />}
     </div>
   );
 }

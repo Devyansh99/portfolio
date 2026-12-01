@@ -1,11 +1,8 @@
 import { projectCodes } from "@/data/codes";
 import { privateNote } from "@/data/copy";
 import { paper } from "@/data/research";
-import { availability, idCard, loadout, resume } from "@/data/personal";
-import {
-  getSettings,
-  moodFor,
-} from "@/lib/fx";
+import { availability, resume } from "@/data/personal";
+import { getSettings } from "@/lib/fx";
 import { profile } from "@/data/profile";
 import { projects, type Project } from "@/data/projects";
 import { skillGroups, skillUsage } from "@/data/skills";
@@ -35,8 +32,7 @@ export type ShellAction =
   | { type: "matrix" }
   | { type: "theme"; name: string }
   | { type: "ui"; name: "recruiter" | "tour" | "hire" | "share" | "resume" | "race" }
-  | { type: "fx"; name: "sound"; on: boolean }
-  | { type: "crash" };
+  | { type: "fx"; name: "sound"; on: boolean };
 
 export type ShellResult = { lines: ShellLine[]; action?: ShellAction };
 
@@ -51,7 +47,7 @@ export const tabNames: TabName[] = [
   "about",
 ];
 
-export const themeNames = ["mint", "amber", "ice", "rose", "mood"];
+export const themeNames = ["mint", "amber", "ice", "rose"];
 
 const text = (t: string, tone?: ShellLine["tone"]): ShellLine => ({ text: t, tone });
 const blank: ShellLine = { text: "" };
@@ -409,10 +405,6 @@ export const commandGroups: { title: string; items: CommandDoc[] }[] = [
   {
     title: "just for fun",
     items: [
-      { cmd: "man devyansh", run: "man devyansh", desc: "the manual page for me" },
-      { cmd: "top", run: "top", desc: "what my brain is running right now" },
-      { cmd: "ps aux | grep hobbies", run: "ps aux | grep hobbies", desc: "background processes, filtered" },
-      { cmd: "apt install devyansh", run: "apt install devyansh", desc: "install me, with dependencies" },
       { cmd: "race", run: "race", desc: "typing race against my 75 WPM" },
       { cmd: "fortune", run: "fortune", desc: "a random line" },
       { cmd: "cowsay <text>", run: "cowsay hire devyansh", desc: "a cow says it" },
@@ -424,10 +416,9 @@ export const commandGroups: { title: string; items: CommandDoc[] }[] = [
     ],
   },
   {
-    title: "secrets and settings",
+    title: "settings",
     items: [
       { cmd: "sound [on|off]", run: "sound on", desc: "soft clicks and blips (off by default)" },
-      { cmd: "theme mood", run: "theme mood", desc: "colour follows the time of day" },
     ],
   },
   {
@@ -473,9 +464,6 @@ export const commandNames = [
   "ssh",
   "matrix",
   "man",
-  "top",
-  "ps",
-  "apt",
   "race",
   "sound",
   "theme",
@@ -525,7 +513,6 @@ const themes: Record<string, string> = {
   amber: "amber",
   ice: "ice",
   rose: "rose",
-  mood: "mood (follows your clock: dawn, day, dusk, night)",
 };
 
 function cow(msg: string): ShellLine[] {
@@ -924,8 +911,7 @@ export function run(raw: string, ctx: ShellContext): ShellResult {
         };
       }
       if (!(arg in themes)) return { lines: [err(`theme: unknown '${arg}'. try: ${themeNames.join(", ")}`)] };
-      const note = arg === "mood" ? ` (right now: ${moodFor(new Date().getHours())})` : "";
-      return { lines: [text(`theme set to ${arg}${note}`, "mint")], action: { type: "theme", name: arg } };
+      return { lines: [text(`theme set to ${arg}`, "mint")], action: { type: "theme", name: arg } };
     }
 
     case "konami":
@@ -945,119 +931,13 @@ export function run(raw: string, ctx: ShellContext): ShellResult {
       };
     }
 
-    case "rm": {
-      const flags = rest.filter((a) => a.startsWith("-")).join("");
-      const nuke = /r/.test(flags) && /f/.test(flags) && rest.some((a) => a === "/" || a === "~" || a === "/*" || a === "*");
-      if (nuke) {
-        return { lines: [err("removing /bin ... /etc ... /home/devyansh ...")], action: { type: "crash" } };
-      }
+    case "rm":
       return { lines: [err("nice try. read-only filesystem.")] };
-    }
 
     case "man": {
-      if (!arg) return { lines: [err("what manual page do you want? try 'man devyansh'")] };
-      if (!arg.startsWith("devyansh") && !arg.startsWith("dev")) {
-        if (commandNames.includes(arg)) return { lines: helpFor(arg) };
-        return { lines: [err(`no manual entry for ${arg}`)] };
-      }
-      return {
-        lines: [
-          text("DEVYANSH(1)              Portfolio Manual              DEVYANSH(1)", "muted"),
-          blank,
-          text("NAME", "amber"),
-          text(`    devyansh - ${profile.occupation.toLowerCase()}, builds AI people can actually use`),
-          blank,
-          text("SYNOPSIS", "amber"),
-          text("    devyansh [--build idea] [--ship fast] [--learn always]"),
-          blank,
-          text("DESCRIPTION", "amber"),
-          text(`    CS & AI student at ${profile.school}, class of 2027. Founding AI`),
-          text("    engineer on SadakVision. Currently building Cognalytix."),
-          blank,
-          text("OPTIONS", "amber"),
-          text("    --vision      computer vision, YOLO, road damage detection"),
-          text("    --llm         agents, RAG, voice assistants"),
-          text("    --fullstack   FastAPI, React, TypeScript, AWS"),
-          text(`    --typing      ${idCard.stats.find(([k]) => k === "typing")?.[1] ?? "75 WPM"}`),
-          blank,
-          text("ENVIRONMENT", "amber"),
-          text("    HOME=Balasore    WORKDIR=Mohali    NEXT=IndiaMART (Jan 2027)"),
-          blank,
-          text("BUGS", "amber"),
-          text("    Stops mid-sentence when a supercar drives past."),
-          text("    'One more episode' is never one more episode."),
-          blank,
-          text("SEE ALSO", "amber"),
-          text("    hire(1), resume(1), contact(1), github.com/Devyansh99"),
-        ],
-      };
-    }
-
-    case "top":
-    case "htop": {
-      const procs: [string, string, string, string][] = [
-        ["1024", "41.7", "cognalytix --build", "R"],
-        ["2027", "18.3", "indiamart --prepare --jan", "S"],
-        ["0420", "12.9", "gym.service", "R"],
-        ["1337", "9.4", "cars --watch --hypercar", "S"],
-        ["0999", "7.1", "thriller --episode next", "S"],
-        ["0007", "5.6", "cod --matchmaking", "S"],
-        ["0001", "4.0", "sleep", "Z"],
-      ];
-      return {
-        lines: [
-          text("top - up since 2023, load average: 0.98, 0.99, 1.00", "muted"),
-          text("Tasks: 7 total, 2 running, 4 sleeping, 1 zombie", "muted"),
-          blank,
-          text("  PID   %CPU  S  COMMAND", "amber"),
-          ...procs.map(([pid, cpu, cmdName, st]) =>
-            text(`  ${pid}  ${cpu.padStart(5)}  ${st}  ${cmdName}`, st === "R" ? "mint" : undefined),
-          ),
-          blank,
-          text("q to quit. just kidding, it already did.", "muted"),
-        ],
-      };
-    }
-
-    case "ps": {
-      const all = loadout.perks.map((h, i) => ({
-        pid: String(3100 + i * 7),
-        cmd: `${h.name.toLowerCase().replace(/\s+/g, "-")}.d`,
-        note: h.note,
-      }));
-      const filtered = input.includes("grep");
-      const lines: ShellLine[] = [text("USER       PID  COMMAND", "amber")];
-      if (!filtered) {
-        lines.push(text("devyansh   1024  cognalytix --build"));
-        lines.push(text("devyansh   2027  indiamart --prepare"));
-      }
-      for (const h of all) {
-        lines.push(text(`devyansh   ${h.pid}  ${h.cmd.padEnd(20)} # ${h.note}`, filtered ? "mint" : undefined));
-      }
-      if (!filtered) lines.push(blank, text("tip: ps aux | grep hobbies", "muted"));
-      return { lines };
-    }
-
-    case "apt":
-    case "apt-get": {
-      if (!(rest[0] === "install" && rest.slice(1).join(" ").toLowerCase().startsWith("dev"))) {
-        return { lines: [err("E: unable to locate package. try 'apt install devyansh'")] };
-      }
-      const deps = ["python3", "pytorch", "yolov8", "fastapi", "react", "aws-cli", "langchain", "caffeine"];
-      return {
-        lines: [
-          text("Reading package lists... Done"),
-          text("Building dependency tree... Done"),
-          text(`The following NEW packages will be installed:`),
-          text(`  devyansh ${deps.join(" ")}`, "mint"),
-          text(`0 upgraded, ${deps.length + 1} newly installed, 0 to remove.`),
-          blank,
-          ...deps.map((d) => text(`Setting up ${d} ...`, "muted")),
-          text("Setting up devyansh (2027.1) ...", "mint"),
-          blank,
-          text("devyansh is installed and ready to work. next: hire devyansh", "amber"),
-        ],
-      };
+      if (!arg) return { lines: [err("what manual page do you want? try 'man ls'")] };
+      if (commandNames.includes(arg)) return { lines: helpFor(arg) };
+      return { lines: [err(`no manual entry for ${arg}`)] };
     }
 
     case "race":
@@ -1104,9 +984,6 @@ const argOptions: Record<string, string[]> = {
   help: commandNames,
   ping: ["devyansh"],
   make: ["resume"],
-  man: ["devyansh"],
-  apt: ["install devyansh"],
-  ps: ["aux | grep hobbies"],
   hire: ["devyansh"],
   sound: ["on", "off"],
   ssh: ["devyansh@plaksha"],

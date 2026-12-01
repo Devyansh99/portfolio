@@ -14,11 +14,14 @@ const links = [
 const field =
   "w-full border border-line bg-surface-2 px-3 py-2 font-sans text-base text-ink placeholder:text-muted focus-visible:border-mint";
 
+const formKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+
 export function ContactComposer() {
   const [name, setName] = useState("");
   const [from, setFrom] = useState("");
   const [message, setMessage] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">(
+  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "drafted" | "error">(
     "idle",
   );
 
@@ -38,12 +41,22 @@ export function ContactComposer() {
 
   const openMailApp = () => {
     window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-    setState("sent");
+    setState("drafted");
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const key = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+    const key = formKey;
     if (!key) {
       openMailApp();
       return;
@@ -81,9 +94,9 @@ export function ContactComposer() {
       </h3>
       <p className="mt-2 text-[15px] text-ink/85">
         Internship, project or just a hello.{" "}
-        {process.env.NEXT_PUBLIC_WEB3FORMS_KEY
+        {formKey
           ? "Your message goes straight to my inbox. Add your email if you want a reply."
-          : "This opens a drafted email in your mail app."}
+          : "Write it here and it opens as a ready email in your mail app. No mail app? Copy my address instead."}
       </p>
 
       <ul className="mt-4 flex flex-wrap gap-3 font-mono text-sm">
@@ -100,6 +113,15 @@ export function ContactComposer() {
             </a>
           </li>
         ))}
+        <li>
+          <button
+            type="button"
+            onClick={copyEmail}
+            className="flex min-h-11 items-center gap-2 border border-line bg-surface-2 px-4 text-ink transition-colors hover:border-mint hover:text-mint"
+          >
+            {copied ? "copied ✓" : "copy email"}
+          </button>
+        </li>
       </ul>
 
       <form onSubmit={submit} className="mt-6 grid gap-3">
@@ -152,10 +174,11 @@ export function ContactComposer() {
             disabled={state === "sending"}
             className="caps min-h-11 border border-mint px-5 disabled:opacity-50 text-sm font-semibold text-mint transition hover:bg-mint hover:text-bg"
           >
-            {state === "sending" ? "sending..." : "send message"}
+            {state === "sending" ? "sending..." : formKey ? "send message" : "open in mail app ↗"}
           </button>
           <p aria-live="polite" className="font-mono text-xs text-amber">
             {state === "sent" && "> sent. i will get back to you."}
+            {state === "drafted" && `> draft opened in your mail app. hit send there, or write to ${profile.email}`}
             {state === "error" && (
               <>
                 {"> failed. "}

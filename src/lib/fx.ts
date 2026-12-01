@@ -85,19 +85,3 @@ export function blip(kind: Blip) {
     // audio unavailable: stay silent
   }
 }
-
-/* ---------- mood ring ---------- */
-
-export type Mood = "dawn" | "day" | "dusk" | "night";
-export function moodFor(hour: number): Mood {
-  if (hour >= 5 && hour < 10) return "dawn";
-  if (hour >= 10 && hour < 17) return "day";
-  if (hour >= 17 && hour < 20) return "dusk";
-  return "night";
-}
-
-export function applyMood() {
-  const root = document.documentElement;
-  if (root.getAttribute("data-theme") === "mood") root.setAttribute("data-mood", moodFor(new Date().getHours()));
-  else root.removeAttribute("data-mood");
-}

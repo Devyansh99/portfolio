@@ -1,6 +1,6 @@
 import { resume } from "@/data/personal";
 
-export type Overlay = "recruiter" | "tour" | "hire" | "race" | "crash";
+export type Overlay = "recruiter" | "tour" | "hire" | "race";
 
 const OPEN = "hud:open";
 const PREFILL = "hud:prefill";
@@ -55,23 +55,5 @@ export async function shareSite(): Promise<"shared" | "copied" | "failed"> {
     } catch {
       return "failed";
     }
-  }
-}
-
-const TOUR_KEY = "tour-seen";
-
-export function tourSeen() {
-  try {
-    return window.localStorage.getItem(TOUR_KEY) === "1";
-  } catch {
-    return true;
-  }
-}
-
-export function markTourSeen() {
-  try {
-    window.localStorage.setItem(TOUR_KEY, "1");
-  } catch {
-    // storage blocked: tour may show again next visit
   }
 }

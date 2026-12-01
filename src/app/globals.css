@@ -28,26 +28,6 @@ html[data-theme="rose"] {
   --mint-dim: #9a3a6e;
 }
 
-html[data-mood="dawn"] {
-  --mint: #ffa27a;
-  --mint-dim: #9a5a3f;
-}
-
-html[data-mood="day"] {
-  --mint: #3dffb0;
-  --mint-dim: #1f8f66;
-}
-
-html[data-mood="dusk"] {
-  --mint: #c59bff;
-  --mint-dim: #6f4f9e;
-}
-
-html[data-mood="night"] {
-  --mint: #5ce1ff;
-  --mint-dim: #2a7f94;
-}
-
 @property --mint {
   syntax: "<color>";
   inherits: true;
@@ -396,22 +376,6 @@ html[data-tab="about"] .hud-panel[data-panel="about"] {
     opacity: 1;
     translate: 0 0;
     clip-path: inset(0 0 0 0);
-  }
-}
-
-.crash-in {
-  animation: crash-flash 0.35s steps(3, end);
-}
-
-@keyframes crash-flash {
-  0% {
-    background: #fff;
-  }
-  40% {
-    background: #3dffb0;
-  }
-  100% {
-    background: #000;
   }
 }
 
