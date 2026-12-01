@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { unlock } from "@/lib/fx";
 
 const TARGET = 75;
 const MAX = 140;
@@ -99,10 +98,6 @@ export function TypingRace({ onClose }: { onClose: () => void }) {
   const dev = Math.min(1, devChars / text.length);
   const finished = end !== null;
   const won = finished && wpm >= TARGET;
-
-  useEffect(() => {
-    if (won) unlock("speed");
-  }, [won]);
 
   const onChange = (v: string) => {
     if (finished) return;

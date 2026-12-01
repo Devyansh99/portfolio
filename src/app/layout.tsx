@@ -18,9 +18,6 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Devyansh Agarwal",
   },
-  other: {
-    "note-for-the-curious": "you read the source. respect. flag{view_source_never_lies}",
-  },
   twitter: {
     card: "summary_large_image",
     title: "Devyansh Agarwal, AI engineer",
@@ -53,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{var t=location.hash.slice(1).split("/")[0];var d=document.documentElement;d.setAttribute("data-tab",["start","logs","skills","creations","research","about"].indexOf(t)>-1?t:"start");var th=localStorage.getItem("theme");if(th)d.setAttribute("data-theme",th);if(th==="mood"){var h=new Date().getHours();d.setAttribute("data-mood",h>=5&&h<10?"dawn":h>=10&&h<17?"day":h>=17&&h<20?"dusk":"night")}var fx=JSON.parse(localStorage.getItem("fx-settings")||"{}");if(fx.crt)d.setAttribute("data-crt","")}catch(e){}',
+              'try{var t=location.hash.slice(1).split("/")[0];var d=document.documentElement;d.setAttribute("data-tab",["start","logs","skills","creations","research","about"].indexOf(t)>-1?t:"start");var th=localStorage.getItem("theme");if(th)d.setAttribute("data-theme",th);if(th==="mood"){var h=new Date().getHours();d.setAttribute("data-mood",h>=5&&h<10?"dawn":h>=10&&h<17?"day":h>=17&&h<20?"dusk":"night")}}catch(e){}',
           }}
         />
         {children}

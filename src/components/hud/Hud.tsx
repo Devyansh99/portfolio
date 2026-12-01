@@ -9,11 +9,6 @@ import { RecruiterView } from "./RecruiterView";
 import { Tour } from "./Tour";
 import { TypingRace } from "./TypingRace";
 import { CrashScreen } from "./CrashScreen";
-import { AchievementToast } from "./AchievementToast";
-import { BootScreen } from "./BootScreen";
-import { CtfWin } from "./CtfWin";
-import { PotholeRun } from "./PotholeRun";
-import { Screensaver } from "./Screensaver";
 import { LeftPanel } from "./LeftPanel";
 import { MatrixRain } from "./MatrixRain";
 import { Shell } from "./Shell";
@@ -21,8 +16,8 @@ import { TabBar, tabs, type TabId } from "./TabBar";
 import { TopBar } from "./TopBar";
 import { validSub } from "@/lib/shell";
 import { useSmoothScroll } from "@/lib/smoothScroll";
-import { applyCrt, applyMood, hasBooted, markBooted, markVisited, unlock } from "@/lib/fx";
-import { onOverlay, reducedMotion, tourSeen, type Overlay } from "@/lib/ui";
+import { applyMood } from "@/lib/fx";
+import { onOverlay, tourSeen, type Overlay } from "@/lib/ui";
 import { AboutTab } from "./tabs/AboutTab";
 import { CreationsTab } from "./tabs/CreationsTab";
 import { LogsTab } from "./tabs/LogsTab";
@@ -125,8 +120,7 @@ export function Hud() {
       keys.current = [...keys.current, k].slice(-konami.length);
       if (keys.current.join() === konami.join()) {
         keys.current = [];
-        unlock("konami");
-        setOverlay("game");
+        setOverlay("race");
         return;
       }
       if ((e.metaKey || e.ctrlKey) && k === "k") {
@@ -158,7 +152,6 @@ export function Hud() {
           if (h !== "recruiter") backHash.current = h;
           window.location.hash = "recruiter";
         } else {
-          if (name === "crash") unlock("root");
           setOverlay(name);
         }
       }),
@@ -166,47 +159,10 @@ export function Hud() {
   );
 
   useEffect(() => {
-    applyCrt();
     applyMood();
     const mood = window.setInterval(applyMood, 5 * 60 * 1000);
-    if (new Date().getHours() < 5) unlock("night");
-    const boot = window.setTimeout(() => {
-      if (!hasBooted() && !reducedMotion() && !window.location.hash.startsWith("#recruiter")) setOverlay("boot");
-    }, 0);
     return () => {
       window.clearInterval(mood);
-      window.clearTimeout(boot);
-    };
-  }, []);
-
-  useEffect(() => {
-    markVisited(tab, tabs.length);
-  }, [tab]);
-
-  useEffect(() => {
-    if (recruiterOpen) unlock("recruiter");
-  }, [recruiterOpen]);
-
-  const paletteRef = useRef(false);
-  useEffect(() => {
-    paletteRef.current = paletteOpen;
-  }, [paletteOpen]);
-
-  useEffect(() => {
-    let idle = 0;
-    const arm = () => {
-      window.clearTimeout(idle);
-      idle = window.setTimeout(() => {
-        if (document.hidden || paletteRef.current || window.location.hash.startsWith("#recruiter")) return arm();
-        setOverlay((o) => o ?? "screensaver");
-      }, 60000);
-    };
-    const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] as const;
-    events.forEach((e) => window.addEventListener(e, arm, { passive: true }));
-    arm();
-    return () => {
-      window.clearTimeout(idle);
-      events.forEach((e) => window.removeEventListener(e, arm));
     };
   }, []);
 
@@ -220,10 +176,6 @@ export function Hud() {
     window.location.hash = backHash.current || "start";
   }, []);
   const closeOverlay = useCallback(() => setOverlay(null), []);
-  const closeBoot = useCallback(() => {
-    markBooted();
-    setOverlay(tourSeen() ? null : "tour");
-  }, []);
   const goAbout = useCallback(() => {
     window.location.hash = "about";
   }, []);
@@ -300,11 +252,6 @@ export function Hud() {
       {overlay === "tour" && !recruiterOpen && <Tour onClose={closeOverlay} />}
       {overlay === "race" && <TypingRace onClose={closeOverlay} />}
       {overlay === "crash" && <CrashScreen onDone={closeOverlay} />}
-      {overlay === "game" && <PotholeRun onClose={closeOverlay} />}
-      {overlay === "ctf" && <CtfWin onClose={closeOverlay} onGoAbout={goAbout} />}
-      {overlay === "boot" && <BootScreen onDone={closeBoot} />}
-      {overlay === "screensaver" && <Screensaver onDone={closeOverlay} />}
-      <AchievementToast />
     </div>
   );
 }

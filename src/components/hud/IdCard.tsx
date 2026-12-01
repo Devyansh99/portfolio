@@ -4,12 +4,11 @@ import { useRef, useState } from "react";
 import type { CSSProperties, PointerEvent } from "react";
 import { idCard } from "@/data/personal";
 import { profile } from "@/data/profile";
-import { ParticlePortrait } from "./ParticlePortrait";
+import { ScanPortrait } from "./ScanPortrait";
 
 export function IdCard() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(false);
-  const [burst, setBurst] = useState(0);
 
   const tilt = (e: PointerEvent<HTMLDivElement>) => {
     const el = cardRef.current;
@@ -45,12 +44,12 @@ export function IdCard() {
             <span className="text-amber">{idCard.callsign}</span>
           </div>
           <div className="absolute inset-x-0 bottom-[4.5rem] top-7">
-            <ParticlePortrait src={idCard.photo} alt={`Portrait of ${profile.name}`} burst={burst} />
+            <ScanPortrait inset="inset-0" sizes="272px" />
           </div>
           <div className="absolute inset-x-0 bottom-0 z-10 border-t border-mint/40 bg-bg/90 px-3 py-2">
             <p className="text-sm font-bold uppercase tracking-wide text-ink">{profile.name}</p>
             <p className="font-mono text-[11px] text-mint">{profile.occupation}</p>
-            <p className="mt-0.5 font-mono text-[10px] text-muted">hover the photo · click ⟲ to flip</p>
+            <p className="mt-0.5 font-mono text-[10px] text-muted">click ⟲ to flip</p>
           </div>
           <div aria-hidden className="holo-foil pointer-events-none absolute inset-0 z-20" />
         </div>
@@ -85,15 +84,6 @@ export function IdCard() {
         >
           ⟲ {flipped ? "front" : "flip card"}
         </button>
-        {!flipped && (
-          <button
-            type="button"
-            onClick={() => setBurst((b) => b + 1)}
-            className="min-h-9 border border-line px-3 text-ink hover:border-amber hover:text-amber"
-          >
-            ✦ scatter
-          </button>
-        )}
       </div>
     </div>
   );

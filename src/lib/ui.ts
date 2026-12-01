@@ -1,7 +1,6 @@
 import { resume } from "@/data/personal";
-import { unlock } from "@/lib/fx";
 
-export type Overlay = "recruiter" | "tour" | "hire" | "race" | "crash" | "game" | "ctf" | "boot" | "screensaver";
+export type Overlay = "recruiter" | "tour" | "hire" | "race" | "crash";
 
 const OPEN = "hud:open";
 const PREFILL = "hud:prefill";
@@ -33,7 +32,6 @@ export function downloadResume() {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  unlock("resume");
 }
 
 export async function shareSite(): Promise<"shared" | "copied" | "failed"> {
@@ -76,8 +74,4 @@ export function markTourSeen() {
   } catch {
     // storage blocked: tour may show again next visit
   }
-}
-
-export function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

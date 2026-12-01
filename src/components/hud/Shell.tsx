@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, RefObject } from "react";
 import { focusContact } from "@/lib/contact";
-import { applyMood, blip, setSetting, unlock } from "@/lib/fx";
+import { applyMood, blip, setSetting } from "@/lib/fx";
 import { pushHistory, useShellHistory } from "@/lib/history";
 import { downloadResume, openOverlay, shareSite } from "@/lib/ui";
 import {
@@ -18,16 +18,6 @@ import {
 import type { TabId } from "./TabBar";
 
 type Entry = { id: number; cmd: string; lines: ShellLine[] };
-
-const replayScript = [
-  "whoami",
-  "cd creations",
-  "ls",
-  "cat sadakvision/README.md",
-  "skills python",
-  "git tag",
-  "man devyansh",
-];
 
 const tone = {
   mint: "text-mint",
@@ -83,7 +73,6 @@ export function Shell({
     if (a.type === "close") setOpen(false);
     if (a.type === "matrix") onMatrix();
     if (a.type === "crash") openOverlay("crash");
-    if (a.type === "replay") startReplay();
     if (a.type === "ui") {
       if (a.name === "resume") downloadResume();
       else if (a.name === "share") {
@@ -99,7 +88,6 @@ export function Shell({
     }
     if (a.type === "fx") {
       setSetting(a.name, a.on);
-      if (a.name === "crt" && a.on) unlock("retro");
       if (a.name === "sound" && a.on) blip("unlock");
     }
     if (a.type === "theme") {
@@ -113,63 +101,11 @@ export function Shell({
     }
   };
 
-  const replayTimers = useRef<number[]>([]);
-  const replaying = useRef(false);
-  const execRef = useRef<(raw: string) => void>(() => {});
-
-  const stopReplay = () => {
-    replaying.current = false;
-    replayTimers.current.forEach((t) => window.clearTimeout(t));
-    replayTimers.current = [];
-  };
-
-  const startReplay = () => {
-    stopReplay();
-    replaying.current = true;
-    let at = 900;
-    for (const cmd of replayScript) {
-      for (let i = 1; i <= cmd.length; i++) {
-        const part = cmd.slice(0, i);
-        replayTimers.current.push(window.setTimeout(() => setValue(part), at));
-        at += 55 + Math.random() * 45;
-      }
-      at += 350;
-      replayTimers.current.push(
-        window.setTimeout(() => {
-          if (replaying.current) execRef.current(cmd);
-        }, at),
-      );
-      at += 1700;
-    }
-    replayTimers.current.push(
-      window.setTimeout(() => {
-        replaying.current = false;
-        setValue("");
-      }, at),
-    );
-  };
-
-  useEffect(() => {
-    const stop = () => {
-      if (!replaying.current) return;
-      stopReplay();
-      setValue("");
-    };
-    window.addEventListener("keydown", stop);
-    window.addEventListener("pointerdown", stop);
-    return () => {
-      window.removeEventListener("keydown", stop);
-      window.removeEventListener("pointerdown", stop);
-      replayTimers.current.forEach((t) => window.clearTimeout(t));
-    };
-  }, []);
-
   const exec = (raw: string) => {
     const cmd = raw.trim();
     if (!cmd) return;
     const res = run(cmd, { history: past, cwd });
     pushHistory(cmd);
-    unlock("hello");
     blip(res.lines.some((l) => l.tone === "amber" && /not found|denied|usage|invalid|cannot|no such/.test(l.text)) ? "error" : "enter");
     cursor.current = -1;
     if (res.action?.type !== "clear" && res.action?.type !== "close") {
@@ -183,10 +119,6 @@ export function Shell({
     act(res.action);
     setValue("");
   };
-
-  useEffect(() => {
-    execRef.current = exec;
-  });
 
   const ghostFull = value.trim() && value.length < 48 ? complete(value, cwd).replace(/\s+$/, "") : "";
   const ghost =

@@ -10,7 +10,6 @@ export const availability = {
 } as const;
 
 export const idCard = {
-  photo: "/devyansh-id.jpg",
   callsign: "DEV-2027",
   stats: [
     ["class", "AI Engineer"],

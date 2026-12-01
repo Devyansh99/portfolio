@@ -29,7 +29,11 @@ const vis = (t: string) => t.replace(/^ /, "·");
 
 function rgb(name: string, fallback: string) {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-  const n = parseInt(v.replace("#", ""), 16);
+  const parts = v.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+  if (parts) return `${parts[1]},${parts[2]},${parts[3]}`;
+  const hex = v.replace("#", "");
+  const n = parseInt(hex.length === 3 ? hex.replace(/./g, "$&$&") : hex.slice(0, 6), 16);
+  if (Number.isNaN(n)) return rgb("", fallback);
   return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
 }
 

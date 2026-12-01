@@ -29,10 +29,10 @@ export function TopBar({ tab, className = "", onOpenShell }: TopBarProps) {
           type="button"
           data-tour="recruiter"
           onClick={() => openOverlay("recruiter")}
-          className="whitespace-nowrap border border-amber/60 px-2.5 py-1.5 text-amber hover:bg-amber hover:text-bg"
+          className="whitespace-nowrap border border-amber bg-amber px-2.5 py-1.5 font-semibold text-bg transition hover:bg-transparent hover:text-amber"
         >
-          <span className="sm:hidden">cv</span>
-          <span className="hidden sm:inline">recruiter mode</span>
+          <span className="sm:hidden">recruiter</span>
+          <span className="hidden sm:inline">recruiter mode →</span>
         </button>
         <button
           type="button"
